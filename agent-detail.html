@@ -1055,12 +1055,24 @@
             let tabsHTML = "";
             data.skills.forEach((s, idx) => {
                 const baseFileName = normalizeFileName(s[1]);
+                const spaceFileName = s[1].trim().toUpperCase().replace(/['’]/g, '');
                 const logoPath = `agents/skill/${baseFileName}.jpg`;
 
                 tabsHTML += `
                 <div class="skill-tab ${idx === 0 ? 'active' : ''}" onclick="selectSkill(${idx}, this)">
                     <div class="skill-logo-box">
-                        <img src="${logoPath}" alt="${s[1]}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
+                        <img src="${logoPath}" alt="${s[1]}" onerror="
+                            if (!this.dataset.step) {
+                                this.dataset.step = '1';
+                                this.src = 'agents/skill/${encodeURIComponent(spaceFileName)}.jpg';
+                            } else if (this.dataset.step === '1') {
+                                this.dataset.step = '2';
+                                this.src = 'agents/skill/v${baseFileName}.jpg';
+                            } else {
+                                this.style.display = 'none';
+                                this.nextElementSibling.style.display = 'block';
+                            }
+                        ">
                         <span class="skill-key-fallback" style="display:none;">${s[0]}</span>
                     </div>
                     <span class="skill-tab-key">Phím ${s[0]}</span>
