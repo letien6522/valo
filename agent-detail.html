@@ -1025,7 +1025,7 @@
         function normalizeFileName(name) {
             let clean = name.trim().toUpperCase();
             if (clean.includes("ASTRAL FORM") || clean.includes("COSMIC DIVIDE")) {
-                return "ASTRAL FORM - COSMIC DIVIDE";
+                return "ASTRAL_FORM_-_COSMIC_DIVIDE";
             }
             if (clean === "FLASH/DRIVE") return "FLASHDRIVE";
             if (clean === "ZERO/POINT") return "ZEROPOINT";
@@ -1060,7 +1060,7 @@
                 tabsHTML += `
                 <div class="skill-tab ${idx === 0 ? 'active' : ''}" onclick="selectSkill(${idx}, this)">
                     <div class="skill-logo-box">
-                        <img src="${logoPath}" alt="${s[1]}" onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='agents/skill/v${baseFileName}.jpg';}else{this.style.display='none';this.nextElementSibling.style.display='block';}">
+                        <img src="${logoPath}" alt="${s[1]}" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';">
                         <span class="skill-key-fallback" style="display:none;">${s[0]}</span>
                     </div>
                     <span class="skill-tab-key">Phím ${s[0]}</span>
@@ -1095,16 +1095,6 @@
             player.volume = 0;
 
             player.onerror = function() {
-                if (!player.dataset.retried) {
-                    player.dataset.retried = "1";
-                    player.src = encodeURI(`agents/skill/videoskill/v${baseFileName}.mp4`);
-                    player.controls = false;
-                    player.muted = true;
-                    player.volume = 0;
-                    player.load();
-                    player.play().catch(() => {});
-                    return;
-                }
                 player.style.display = 'none';
                 fallback.style.display = 'block';
                 fallback.innerHTML = `🎬 <strong>Video minh họa: ${s[1]} (${s[0]})</strong><br>
@@ -1116,7 +1106,6 @@
                 fallback.style.display = 'none';
             };
 
-            delete player.dataset.retried;
             player.src = encodeURI(videoPath);
             player.controls = false;
             player.muted = true;
@@ -1126,10 +1115,10 @@
         }
 
         function highlightKeywords(text) {
-  const kws = ["CHẾ ĐỘ BẮN PHỤ","TÁI KÍCH HOẠT","TÁI SỬ DỤNG","GIỮ BẮN","KÍCH HOẠT","TRANG BỊ","BẮT ĐẦU","LẬP TỨC","NỘI TẠI","BẮN","GIỮ","THẢ","DÙNG","NHẤN"];
-  const re = new RegExp(`(?<![\\p{L}])(${kws.join('|')})(?![\\p{L}])`, 'gu');
-  return text.replace(re, '<span class="kw">$1</span>');
-}
+            const kws = ["CHẾ ĐỘ BẮN PHỤ","TÁI KÍCH HOẠT","TÁI SỬ DỤNG","GIỮ BẮN","KÍCH HOẠT","TRANG BỊ","BẮT ĐẦU","LẬP TỨC","NỘI TẠI","BẮN","GIỮ","THẢ","DÙNG","NHẤN"];
+            const re = new RegExp(`(?<![\\p{L}])(${kws.join('|')})(?![\\p{L}])`, 'gu');
+            return text.replace(re, '<span class="kw">$1</span>');
+        }
 
         window.addEventListener('DOMContentLoaded', () => {
             const params = new URLSearchParams(window.location.search);
