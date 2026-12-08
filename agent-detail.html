@@ -1076,7 +1076,7 @@
             const data = agents[currentAgentKey];
             const s = data.skills[index];
             const baseFileName = normalizeFileName(s[1]);
-            const videoPath = `agents/skill/videoskill/${baseFileName}.mp4`;
+            const videoPath = `https://res.cloudinary.com/ufutg9ng/video/upload/videoskill/${baseFileName}.mp4`;
 
             document.querySelectorAll('.skill-tab').forEach(el => el.classList.remove('active'));
             if (tabEl) tabEl.classList.add('active');
