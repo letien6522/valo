@@ -1055,7 +1055,7 @@
             let tabsHTML = "";
             data.skills.forEach((s, idx) => {
                 const baseFileName = normalizeFileName(s[1]);
-                const logoPath = `https://res.cloudinary.com/ufutg9ng/image/upload/skill/${baseFileName}.webp`;
+                const logoPath = `agents/skill/${baseFileName}.jpg`;
 
                 tabsHTML += `
                 <div class="skill-tab ${idx === 0 ? 'active' : ''}" onclick="selectSkill(${idx}, this)">
