@@ -1031,7 +1031,7 @@
             if (clean === "ZERO/POINT") return "ZEROPOINT";
             if (clean === "FRAG/MENT") return "FRAGMENT";
             if (clean === "NULL/CMD") return "NULLCMD";
-            return clean.replace(/ \/ /g, ' - ').replace(/\//g, '');
+            return clean.replace(/ \/ /g, '_-_').replace(/\//g, '').replace(/\s+/g, '_');
         }
 
         function loadAgent(id) {
