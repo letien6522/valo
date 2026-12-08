@@ -772,7 +772,7 @@
             },
             reyna: {
                 name: "Reyna", role: "Duelist (Đối Đầu)", country: "Mexico", style: "Sát thủ đơn độc, Hút máu & Vô hình khi có mạng",
-                desc: "Được rèn giũa tại Mexico, Reyna là cỗ máy chiến đấu cực mạnh khi liên tục có mạng hạ gục để thu hoạch linh hồn đối phương.",
+                desc: "Đặc vụ đến từ Mexico, chuyên thu hoạch linh hồn kẻ địch để hồi phục hoặc trở nên bất khả xâm phạm.",
                 skills: [
                     ["C", "Leer", "TRANG BỊ một con mắt hư không có thể bị phá hủy. KÍCH HOẠT để phóng con mắt về phía trước một quãng ngắn. Con mắt sẽ làm Mù Cận Thị tất cả kẻ địch nhìn vào nó."],
                     ["Q", "Devour", "Kẻ địch bị Reyna hạ gục sẽ để lại Quả Cầu Linh Hồn tồn tại trong 3 giây. LẬP TỨC tiêu thụ một quả cầu linh hồn gần đó, nhanh chóng hồi máu trong thời gian ngắn. Lượng máu hồi vượt quá 100 sẽ chuyển thành Giáp Ảo."],
@@ -900,7 +900,7 @@
                     ["X", "Not Dead Yet", "Sau khi chết, KÍCH HOẠT để hồi sinh. Khi đã hồi sinh, Clove phải kiếm được một mạng hạ gục hoặc một hỗ trợ gây sát thương trong một khoảng thời gian nhất định, nếu không họ sẽ chết."]
                 ]
             },
-          harbor: {
+            harbor: {
                 name: "Harbor", role: "Controller (Kiểm Soát)", country: "Ấn Độ", style: "Tường nước uốn lượn, Khiên cầu chắn đạn",
                 desc: "Đặc vụ đến từ bờ biển Ấn Độ sử dụng cổ vật điều khiển những con sóng khổng lồ để che chắn tầm nhìn và bảo vệ đồng đội.",
                 skills: [
@@ -1056,27 +1056,29 @@
             data.skills.forEach((s, idx) => {
                 const rawUpper = s[1].trim().toUpperCase();
                 const baseFileName = normalizeFileName(s[1]);
-                const keepAposUnderscore = rawUpper.replace(/ \/ /g, '_-_').replace(/\//g, '').replace(/\s+/g, '_');
-                const keepAposSpace = rawUpper.replace(/ \/ /g, ' - ').replace(/\//g, '');
-                const spaceFileName = rawUpper.replace(/['’]/g, '');
-                const logoPath = `agents/skill/${baseFileName}.jpg`;
+                const spaceClean = rawUpper.replace(/['’]/g, '').replace(/ \/ /g, ' - ').replace(/\//g, '');
+                const spaceWithApos = rawUpper.replace(/ \/ /g, ' - ').replace(/\//g, '');
+                const underscoreWithApos = rawUpper.replace(/ \/ /g, '_-_').replace(/\//g, '').replace(/\s+/g, '_');
+
+                const candidateLogos = [
+                    `agents/skill/${baseFileName}.jpg`,
+                    `agents/skill/${encodeURIComponent(spaceClean)}.jpg`,
+                    `agents/skill/${encodeURIComponent(spaceWithApos)}.jpg`,
+                    `agents/skill/${encodeURIComponent(underscoreWithApos)}.jpg`,
+                    `agents/skill/v${baseFileName}.jpg`
+                ];
+
+                const candidateAttr = candidateLogos.join('|');
 
                 tabsHTML += `
                 <div class="skill-tab ${idx === 0 ? 'active' : ''}" onclick="selectSkill(${idx}, this)">
                     <div class="skill-logo-box">
-                        <img src="${logoPath}" alt="${s[1]}" onerror="
-                            if (!this.dataset.step) {
-                                this.dataset.step = '1';
-                                this.src = 'agents/skill/${encodeURIComponent(keepAposUnderscore)}.jpg';
-                            } else if (this.dataset.step === '1') {
-                                this.dataset.step = '2';
-                                this.src = 'agents/skill/${encodeURIComponent(keepAposSpace)}.jpg';
-                            } else if (this.dataset.step === '2') {
-                                this.dataset.step = '3';
-                                this.src = 'agents/skill/${encodeURIComponent(spaceFileName)}.jpg';
-                            } else if (this.dataset.step === '3') {
-                                this.dataset.step = '4';
-                                this.src = 'agents/skill/v${baseFileName}.jpg';
+                        <img src="${candidateLogos[0]}" alt="" data-candidates="${candidateAttr}" data-step="0" onerror="
+                            let arr = this.dataset.candidates.split('|');
+                            let nextStep = parseInt(this.dataset.step || 0) + 1;
+                            if (nextStep < arr.length) {
+                                this.dataset.step = nextStep;
+                                this.src = arr[nextStep];
                             } else {
                                 this.style.display = 'none';
                                 this.nextElementSibling.style.display = 'block';
@@ -1099,10 +1101,12 @@
             const baseFileName = normalizeFileName(s[1]);
             const rawUnderscore = s[1].trim().toUpperCase().replace(/ \/ /g, '_-_').replace(/\//g, '').replace(/\s+/g, '_');
 
-            const videoPath1 = `https://res.cloudinary.com/ufutg9ng/video/upload/videoskill/${baseFileName}.mp4`;
-            const videoPath2 = `https://res.cloudinary.com/ufutg9ng/video/upload/videoskill/${encodeURIComponent(rawUnderscore)}.mp4`;
-            const videoPath3 = `https://res.cloudinary.com/ufutg9ng/video/upload/videoskill/${baseFileName.toLowerCase()}.mp4`;
-            const videoPath4 = `https://res.cloudinary.com/ufutg9ng/video/upload/${baseFileName}.mp4`;
+            const videoCandidates = [
+                `https://res.cloudinary.com/ufutg9ng/video/upload/videoskill/${baseFileName}.mp4`,
+                `https://res.cloudinary.com/ufutg9ng/video/upload/videoskill/${encodeURIComponent(rawUnderscore)}.mp4`,
+                `https://res.cloudinary.com/ufutg9ng/video/upload/videoskill/${baseFileName.toLowerCase()}.mp4`,
+                `https://res.cloudinary.com/ufutg9ng/video/upload/${baseFileName}.mp4`
+            ];
 
             document.querySelectorAll('.skill-tab').forEach(el => el.classList.remove('active'));
             if (tabEl) tabEl.classList.add('active');
@@ -1121,27 +1125,10 @@
             player.volume = 0;
 
             player.onerror = function() {
-                if (!player.dataset.step) {
-                    player.dataset.step = '1';
-                    player.src = videoPath2;
-                    player.controls = false;
-                    player.muted = true;
-                    player.volume = 0;
-                    player.load();
-                    player.play().catch(() => {});
-                    return;
-                } else if (player.dataset.step === '1') {
-                    player.dataset.step = '2';
-                    player.src = videoPath3;
-                    player.controls = false;
-                    player.muted = true;
-                    player.volume = 0;
-                    player.load();
-                    player.play().catch(() => {});
-                    return;
-                } else if (player.dataset.step === '2') {
-                    player.dataset.step = '3';
-                    player.src = videoPath4;
+                let nextTry = parseInt(player.dataset.retryIdx || 0) + 1;
+                if (nextTry < videoCandidates.length) {
+                    player.dataset.retryIdx = nextTry;
+                    player.src = videoCandidates[nextTry];
                     player.controls = false;
                     player.muted = true;
                     player.volume = 0;
@@ -1152,7 +1139,7 @@
                 player.style.display = 'none';
                 fallback.style.display = 'block';
                 fallback.innerHTML = `🎬 <strong>Video minh họa: ${s[1]} (${s[0]})</strong><br>
-                <span style="font-size: 11px; color: var(--accent-red);">Không tìm thấy video: ${videoPath1}</span>`;
+                <span style="font-size: 11px; color: var(--accent-red);">Không tìm thấy video: ${videoCandidates[0]}</span>`;
             };
 
             player.onloadeddata = function() {
@@ -1160,8 +1147,8 @@
                 fallback.style.display = 'none';
             };
 
-            delete player.dataset.step;
-            player.src = encodeURI(videoPath1);
+            delete player.dataset.retryIdx;
+            player.src = encodeURI(videoCandidates[0]);
             player.controls = false;
             player.muted = true;
             player.volume = 0;
